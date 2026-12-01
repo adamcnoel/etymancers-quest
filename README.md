@@ -15,13 +15,14 @@ You can also open `index.html` directly in a modern browser.
 
 ## Grimoire data
 
-The game ships with three independent Grimoire datasets:
+The game ships with four independent Grimoire datasets:
 
 - **The Word Within the Word · List #10** (`src/data/roots.js`, internal ID `roots`) — the original 25 Greek/Latin word parts and examples; existing progress is preserved.
-- **The Word Within the Word · List #11** (`src/data/roots-list-11.js`) — the 25 word parts, meanings, examples, and origins from the supplied study sheet.
+- **The Word Within the Word · List #11** (`src/data/roots-list-11.js`) — 25 word parts, meanings, examples, and origins from the earlier study sheet.
+- **The Word Within the Word · List #12** (`src/data/roots-list-12.js`) — 25 word parts, meanings, examples, and origins from the latest study sheet.
 - **Vocabulary Words** (`src/data/words.js`) — whole vocabulary words with multiple acceptable meanings; the easier list.
 
-Each Grimoire has its own save namespace (`etymancerSave:roots`, `etymancerSave:roots11`, or `etymancerSave:words`), including spell count, gold, equipment, mana, mastery, and campaign progress. List #10 keeps the legacy internal ID `roots` so existing saves and campaign progress continue to work after its display name changes. Choose List #11 from the Grimoire screen to study only that week's material without mixing it with previous roots.
+Each Grimoire has its own save namespace (`etymancerSave:roots`, `etymancerSave:roots11`, `etymancerSave:roots12`, or `etymancerSave:words`), including spell count, gold, equipment, mana, mastery, and campaign progress. List #10 keeps the legacy internal ID `roots` so existing saves and campaign progress continue to work after its display name changes. Select List #10, #11, or #12 from the Grimoire screen to study that list without mixing it with previous material.
 
 ## Core study loop
 
@@ -94,6 +95,7 @@ Those entry assets intentionally remain at the repository root so browser/PWA pa
 │   ├── data/
 │   │   ├── roots.js           # Word Within the Word List #10 (legacy save ID: roots)
 │   │   ├── roots-list-11.js   # Word Within the Word List #11
+│   │   ├── roots-list-12.js   # Word Within the Word List #12
 │   │   ├── words.js           # Vocabulary Words data
 │   │   ├── equipment.js       # Equipment catalog
 │   │   └── bosses.js          # Six-boss roster/data
@@ -119,7 +121,7 @@ Those entry assets intentionally remain at the repository root so browser/PWA pa
 └── .github/workflows/tests.yml
 ```
 
-The repository root is limited to static-site/PWA entry files and assets. Game data and runtime JavaScript live under `src/`. `index.html` loads the four required data files first; after the core game is constructed, `src/bootstrap.js` loads the feature layers sequentially with a per-page cache-busting token.
+The repository root is limited to static-site/PWA entry files and assets. Game data and runtime JavaScript live under `src/`. `index.html` loads the five required data files first; after the core game is constructed, `src/bootstrap.js` loads the feature layers sequentially with a per-page cache-busting token.
 
 ## Tests
 
@@ -137,7 +139,7 @@ Individual regression scripts in `tests/` can also be run directly with Node.
 
 ## Editing vocabulary
 
-`src/data/roots.js` and `src/data/roots-list-11.js` map each root to a definition and examples (List #11 also retains the printed origin):
+`src/data/roots.js`, `src/data/roots-list-11.js`, and `src/data/roots-list-12.js` map each root to a definition and examples (Lists #11 and #12 also retain the printed origin):
 
 ```js
 const ROOTS = {
