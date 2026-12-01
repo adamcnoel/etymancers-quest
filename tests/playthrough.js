@@ -47,7 +47,7 @@ function loadGame() {
         'src/ui/ui-navigation.js',
         'src/features/inventory.js'
     ];
-    const data = ['src/data/roots.js','src/data/roots-list-11.js','src/data/words.js','src/data/equipment.js'];
+    const data = ['src/data/roots.js','src/data/roots-list-11.js','src/data/roots-list-12.js','src/data/words.js','src/data/equipment.js'];
     const src = data
         .map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n')
         + '\n' + inline
@@ -116,6 +116,24 @@ section('1. Boot, lists, save isolation');
     eq('List #11 progress survives switching', m.game.player.gold, 19);
     m.game.chooseWordSet('words');
     eq('vocabulary words progress survives List #11 selection', m.game.player.gold, 42);
+    m.game.chooseWordSet('roots12');
+    eq('List #12 Grimoire active', m.game.wordSet.id, 'roots12');
+    eq('List #12 has the numbered display name', m.game.wordSet.name, 'The Word Within the Word · List #12');
+    eq('List #12 contains exactly 25 word parts', Object.keys(m.game.terms).length, 25);
+    eq('List #12 preserves initial an- prefix and meaning', m.game.getDefinitionsForTerm('an-')[0], 'without');
+    eq('List #12 preserves -be suffix and meaning', m.game.getDefinitionsForTerm('-be')[0], 'life');
+    check('List #12 has example words for new word parts', m.game.getExamplesForTerm('cyan').includes('pyocyanin'));
+    eq('List #12 starts with separate progress', m.game.player.gold, 0);
+    m.game.player.gold = 29; m.game.saveGame();
+    m.game.chooseWordSet('roots');
+    eq('List #10 gold survives List #12 selection', m.game.player.gold, 123);
+    m.game.chooseWordSet('roots11');
+    eq('List #11 gold survives List #12 selection', m.game.player.gold, 19);
+    m.game.chooseWordSet('words');
+    eq('Vocabulary Words gold survives List #12 selection', m.game.player.gold, 42);
+    m.game.chooseWordSet('roots12');
+    eq('List #12 gold survives switching Grimoires', m.game.player.gold, 29);
+
 }
 
 section('2. Casting, streaks, rewards, answer matching');
