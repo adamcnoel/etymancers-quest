@@ -20,7 +20,7 @@ The game ships with four independent Grimoire datasets:
 - **The Word Within the Word · List #10** (`src/data/roots.js`, internal ID `roots`) — the original 25 Greek/Latin word parts and examples; existing progress is preserved.
 - **The Word Within the Word · List #11** (`src/data/roots-list-11.js`) — 25 word parts, meanings, examples, and origins from the earlier study sheet.
 - **The Word Within the Word · List #12** (`src/data/roots-list-12.js`) — 25 word parts, meanings, examples, and origins from the latest study sheet.
-- **Vocabulary Words** (`src/data/words.js`) — whole vocabulary words with multiple acceptable meanings; the easier list.
+- **Vocabulary Words** (`src/data/words.js`) — accumulated **Cells** plus the current **Words** from *Spelling List 21 — Balloons 2*. Cells remain in the active pool across iterations; the weekly words are replaced.
 
 Each Grimoire has its own save namespace (`etymancerSave:roots`, `etymancerSave:roots11`, `etymancerSave:roots12`, or `etymancerSave:words`), including spell count, gold, equipment, mana, mastery, and campaign progress. List #10 keeps the legacy internal ID `roots` so existing saves and campaign progress continue to work after its display name changes. Select List #10, #11, or #12 from the Grimoire screen to study that list without mixing it with previous material.
 
@@ -147,12 +147,19 @@ const ROOTS = {
 };
 ```
 
-`src/data/words.js` maps each word to an array of acceptable meanings:
+`src/data/words.js` keeps cumulative cells separate from the current vocabulary words and merges them into the stable `words` Grimoire:
 
 ```js
-const WORDS = {
-  acrimonious: ["bitter", "angry", "mean-spirited (dialogue)"]
+const VOCAB_CELLS = {
+  con: ["with", "together"],
+  "am, ami-": {definition: "love", aliases: ["am", "ami", "ami-"]}
 };
+const VOCAB_CURRENT_WORDS = {
+  desolate: ["deserted (place)", "miserable (person)"]
+};
+const WORDS = {...VOCAB_CELLS, ...VOCAB_CURRENT_WORDS};
 ```
+
+For each new spelling sheet, replace `VOCAB_CURRENT_WORDS`, update `VOCAB_LIST_TITLE`, and append newly learned cells to `VOCAB_CELLS`. The original five cells have been retained; more historical cells can be backfilled once supplied. The Grimoire ID (`words`) and its saved progress remain unchanged. Multi-form cell aliases are accepted for reverse recall without duplicating a mastery term.
 
 Parenthetical context is ignored during definition matching. If several words share a meaning, keep the shared meaning text consistent so reverse-direction questions can accept all valid terms.

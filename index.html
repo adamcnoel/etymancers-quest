@@ -105,17 +105,19 @@
             },
             words: {
                 name: "Vocabulary Words",
-                grade: "easier — 4th grade",
-                blurb: "Whole words with several possible meanings — any one of them counts.",
+                grade: `Spelling List: ${VOCAB_LIST_TITLE}`,
+                blurb: "Cumulative word-part cells and the latest spelling words.",
                 termLabel: "word",
-                definePrompt: term => `What is the definition of '${term}'?`,
+                definePrompt: term => Object.prototype.hasOwnProperty.call(VOCAB_CELLS, term)
+                    ? `What does '${term}' mean?`
+                    : `What is the definition of '${term}'?`,
                 rawData: WORDS
             }
         };
 
-        // Both list shapes collapse to {term: {definitions: [...], examples: [...]}}:
+        // Both list shapes collapse to {term: {definitions: [...], examples: [...], aliases: [...]}}:
         //   roots.js  -> {definition: "feeling", examples: [...]}
-        //   words.js  -> ["bitter", "angry", ...]
+        //   words.js  -> ["friendly and pleasant"] or {definition: "love", aliases: [...]}
         function normalizeWordList(raw) {
             const terms = {};
 
@@ -128,7 +130,10 @@
                 if (!definitions.length) continue;
                 terms[term] = {
                     definitions,
-                    examples: isMeaningList ? [] : (info.examples || [])
+                    examples: isMeaningList ? [] : (info.examples || []),
+                    aliases: !isMeaningList && Array.isArray(info.aliases)
+                        ? info.aliases.map(alias => String(alias).trim().toLowerCase())
+                        : []
                 };
             }
 
@@ -360,8 +365,9 @@
                     return this.getDefinitionsForTerm(term)
                         .some(def => this.isDefinitionMatch(userAnswer, def));
                 }
-                return this.getTermsForDefinition(definition)
-                    .includes(userAnswer.trim().toLowerCase());
+                const typed = userAnswer.trim().toLowerCase();
+                return this.getTermsForDefinition(definition).some(candidate =>
+                    candidate === typed || this.terms[candidate]?.aliases?.includes(typed));
             }
 
             revealAnswer() {

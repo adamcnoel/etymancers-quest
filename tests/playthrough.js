@@ -167,11 +167,19 @@ section('2. Casting, streaks, rewards, answer matching');
 section('3. Whole-word list behavior');
 {
     const {game} = freshGame('words');
-    game.currentAnswer = {type:'definition', term:'acrimonious'};
-    check('any listed meaning is accepted', game.getDefinitionsForTerm('acrimonious').every(d => game.evaluateAnswer(d)));
-    check('parenthetical context is ignored', game.isDefinitionMatch('mean-spirited', 'mean-spirited (dialogue)'));
-    game.currentAnswer = {type:'term', term:'acrimonious', definition:'bitter'};
-    check('reverse word accepted', game.evaluateAnswer('acrimonious'));
+    game.currentAnswer = {type:'definition', term:'desolate'};
+    check('any listed meaning is accepted', game.getDefinitionsForTerm('desolate').every(d => game.evaluateAnswer(d)));
+    check('parenthetical context is ignored', game.isDefinitionMatch('deserted', 'deserted (place)'));
+    game.currentAnswer = {type:'term', term:'desolate', definition:'miserable (person)'};
+    check('reverse word accepted', game.evaluateAnswer('desolate'));
+    game.currentAnswer = {type:'term', term:'am, ami-', definition:'love'};
+    check('multi-form cell accepts am', game.evaluateAnswer('am'));
+    check('multi-form cell accepts ami', game.evaluateAnswer('ami'));
+    check('multi-form cell accepts printed form', game.evaluateAnswer('am, ami-'));
+    game.currentAnswer = {type:'term', term:'inter-', definition:'between'};
+    check('prefix cell accepts inter without trailing hyphen', game.evaluateAnswer('inter'));
+    check('existing cumulative cell retained', game.terms.dolor.definitions.includes('pain'));
+    check('old weekly words no longer in the active pool', !game.terms.acrimonious);
 }
 
 section('4. Shop and gear replacement');

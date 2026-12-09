@@ -51,6 +51,9 @@ jobs:
       - name: Validate The Word Within the Word List #12
         run: node tests/roots-list-12.js
 
+      - name: Validate cumulative cells and latest spelling words
+        run: node tests/vocabulary-current.js
+
       - name: Run campaign playthrough
         run: node tests/campaign-playthrough.js
 
