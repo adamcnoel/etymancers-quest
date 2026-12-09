@@ -43,7 +43,10 @@
     }
 
     proto.renderSpellbookCards = function () {
-        return Object.values(WORD_SETS).map(set => {
+        const visible = typeof this.grimoireSetsForSelection === 'function'
+            ? this.grimoireSetsForSelection()
+            : Object.values(WORD_SETS);
+        return visible.map(set => {
             const active = this.wordSet && set.id === this.wordSet.id;
             const count = Object.keys(set.terms).length;
             const status = savedStatus(this, set);
