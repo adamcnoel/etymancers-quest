@@ -15,14 +15,15 @@ You can also open `index.html` directly in a modern browser.
 
 ## Grimoire data
 
-The game ships with four independent Grimoire datasets:
+The game ships with five independent Grimoire datasets:
 
 - **The Word Within the Word · List #10** (`src/data/roots.js`, internal ID `roots`) — the original 25 Greek/Latin word parts and examples; existing progress is preserved.
 - **The Word Within the Word · List #11** (`src/data/roots-list-11.js`) — 25 word parts, meanings, examples, and origins from the earlier study sheet.
 - **The Word Within the Word · List #12** (`src/data/roots-list-12.js`) — 25 word parts, meanings, examples, and origins from the latest study sheet.
-- **Vocabulary Words** (`src/data/words.js`) — accumulated **Cells** plus the current **Words** from *Spelling List 21 — Balloons 2*. Cells remain in the active pool across iterations; the weekly words are replaced.
+- **Vocabulary Words · Earlier List** (`src/data/words.js`, legacy ID `words`) — the original five cells and six vocabulary words, unchanged. Worksheet number pending.
+- **Spelling List 21 · Balloons 2** (`src/data/words-list-21.js`, ID `words21`) — five inherited cells plus three new ones, and seven current words. Earlier weekly vocabulary does not carry forward.
 
-Each Grimoire has its own save namespace (`etymancerSave:roots`, `etymancerSave:roots11`, `etymancerSave:roots12`, or `etymancerSave:words`), including spell count, gold, equipment, mana, mastery, and campaign progress. List #10 keeps the legacy internal ID `roots` so existing saves and campaign progress continue to work after its display name changes. Select List #10, #11, or #12 from the Grimoire screen to study that list without mixing it with previous material.
+Each Grimoire has its own save namespace (`etymancerSave:roots`, `etymancerSave:roots11`, `etymancerSave:roots12`, `etymancerSave:words`, or `etymancerSave:words21`), including spell count, gold, equipment, mana, mastery, and campaign progress. List #10 keeps the legacy internal ID `roots` so existing saves and campaign progress continue to work after its display name changes. Each spelling worksheet remains a separate Grimoire. **Cells accumulate forward** into later worksheets; old Grimoires never acquire later cells or words. Existing save data for the earlier vocabulary worksheet is unchanged.
 
 ## Core study loop
 
@@ -96,7 +97,8 @@ Those entry assets intentionally remain at the repository root so browser/PWA pa
 │   │   ├── roots.js           # Word Within the Word List #10 (legacy save ID: roots)
 │   │   ├── roots-list-11.js   # Word Within the Word List #11
 │   │   ├── roots-list-12.js   # Word Within the Word List #12
-│   │   ├── words.js           # Vocabulary Words data
+│   │   ├── words.js           # Earlier Vocabulary Words data (legacy ID: words)
+│   │   ├── words-list-21.js   # Spelling List 21: inherited/new cells and current words
 │   │   ├── equipment.js       # Equipment catalog
 │   │   └── bosses.js          # Six-boss roster/data
 │   ├── core/
@@ -147,19 +149,21 @@ const ROOTS = {
 };
 ```
 
-`src/data/words.js` keeps cumulative cells separate from the current vocabulary words and merges them into the stable `words` Grimoire:
+`src/data/words.js` is the original earlier worksheet, preserving its old `words` save ID and all 11 original entries. `src/data/words-list-21.js` inherits only its five known cells and adds the three new ones alongside List 21's seven words:
 
 ```js
-const VOCAB_CELLS = {
-  con: ["with", "together"],
+const VOCAB_LIST_21_CELLS = {
+  con: WORDS.con,
+  // ... other previously learned cells ...
   "am, ami-": {definition: "love", aliases: ["am", "ami", "ami-"]}
 };
-const VOCAB_CURRENT_WORDS = {
+const VOCAB_LIST_21_WORDS = {
   desolate: ["deserted (place)", "miserable (person)"]
 };
-const WORDS = {...VOCAB_CELLS, ...VOCAB_CURRENT_WORDS};
+const WORDS_LIST_21 = {...VOCAB_LIST_21_CELLS, ...VOCAB_LIST_21_WORDS};
 ```
 
-For each new spelling sheet, replace `VOCAB_CURRENT_WORDS`, update `VOCAB_LIST_TITLE`, and append newly learned cells to `VOCAB_CELLS`. The original five cells have been retained; more historical cells can be backfilled once supplied. The Grimoire ID (`words`) and its saved progress remain unchanged. Multi-form cell aliases are accepted for reverse recall without duplicating a mastery term.
+For List 22, add a new data file and Grimoire ID. Include all previously learned cells plus any new cells, but only List 22's weekly words. Never change earlier Grimoire content when introducing a newer list. The older worksheet's exact title is still unknown and can be renamed later without changing its save ID.
+
 
 Parenthetical context is ignored during definition matching. If several words share a meaning, keep the shared meaning text consistent so reverse-direction questions can accept all valid terms.

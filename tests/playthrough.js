@@ -47,7 +47,7 @@ function loadGame() {
         'src/ui/ui-navigation.js',
         'src/features/inventory.js'
     ];
-    const data = ['src/data/roots.js','src/data/roots-list-11.js','src/data/roots-list-12.js','src/data/words.js','src/data/equipment.js'];
+    const data = ['src/data/roots.js','src/data/roots-list-11.js','src/data/roots-list-12.js','src/data/words.js','src/data/words-list-21.js','src/data/equipment.js'];
     const src = data
         .map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n')
         + '\n' + inline
@@ -164,22 +164,41 @@ section('2. Casting, streaks, rewards, answer matching');
     check('reverse root accepted', game.evaluateAnswer(sampleRoot));
 }
 
-section('3. Whole-word list behavior');
+section('3. Vocabulary worksheet isolation and forward-only cumulative cells');
 {
     const {game} = freshGame('words');
+    eq('earlier vocabulary Grimoire keeps its original save ID', game.wordSet.id, 'words');
+    eq('earlier worksheet retains eleven entries', Object.keys(game.terms).length, 11);
+    game.currentAnswer = {type:'definition', term:'acrimonious'};
+    check('earlier word still accepts all original meanings', game.getDefinitionsForTerm('acrimonious').every(d => game.evaluateAnswer(d)));
+    check('earlier cells still include dolor', game.terms.dolor.definitions.includes('pain'));
+    check('earlier sheet does not gain new cells', !game.terms['am, ami-'] && !game.terms['inter-'] && !game.terms['mal-']);
+    check('earlier sheet does not gain new words', !game.terms.fickle && !game.terms.desolate);
+    game.player.gold = 65; game.saveGame();
+
+    game.chooseWordSet('words21');
+    eq('List 21 uses a new Grimoire ID', game.wordSet.id, 'words21');
+    eq('List 21 contains eight cells and seven words', Object.keys(game.terms).length, 15);
+    eq('List 21 starts with separate progress', game.player.gold, 0);
+    check('List 21 inherits older cells', game.terms.con && game.terms.dolor);
+    check('List 21 excludes older weekly vocabulary', !game.terms.ravine && !game.terms.acrimonious);
     game.currentAnswer = {type:'definition', term:'desolate'};
-    check('any listed meaning is accepted', game.getDefinitionsForTerm('desolate').every(d => game.evaluateAnswer(d)));
-    check('parenthetical context is ignored', game.isDefinitionMatch('deserted', 'deserted (place)'));
+    check('List 21 accepts both printed meanings', game.getDefinitionsForTerm('desolate').every(d => game.evaluateAnswer(d)));
+    check('parenthetical context remains ignored', game.isDefinitionMatch('deserted', 'deserted (place)'));
     game.currentAnswer = {type:'term', term:'desolate', definition:'miserable (person)'};
-    check('reverse word accepted', game.evaluateAnswer('desolate'));
+    check('reverse current word accepted', game.evaluateAnswer('desolate'));
     game.currentAnswer = {type:'term', term:'am, ami-', definition:'love'};
     check('multi-form cell accepts am', game.evaluateAnswer('am'));
     check('multi-form cell accepts ami', game.evaluateAnswer('ami'));
     check('multi-form cell accepts printed form', game.evaluateAnswer('am, ami-'));
     game.currentAnswer = {type:'term', term:'inter-', definition:'between'};
-    check('prefix cell accepts inter without trailing hyphen', game.evaluateAnswer('inter'));
-    check('existing cumulative cell retained', game.terms.dolor.definitions.includes('pain'));
-    check('old weekly words no longer in the active pool', !game.terms.acrimonious);
+    check('prefix cell accepts inter without hyphen', game.evaluateAnswer('inter'));
+    game.player.gold = 24; game.saveGame();
+    game.chooseWordSet('words');
+    eq('older vocabulary saves survive selecting List 21', game.player.gold, 65);
+    check('older vocabulary words remain on their own sheet', !!game.terms.acrimonious && !game.terms.fickle);
+    game.chooseWordSet('words21');
+    eq('List 21 saves survive switching', game.player.gold, 24);
 }
 
 section('4. Shop and gear replacement');
