@@ -125,6 +125,9 @@
                 definePrompt: term => Object.prototype.hasOwnProperty.call(VOCAB_SHEET_CELLS[sheet.id], term)
                     ? `What does '${term}' mean?`
                     : `What is the definition of '${term}'?`,
+                // Preserve the cell/word boundary for Grimoire review.
+                // The game's combined term pool and save IDs stay unchanged.
+                cellTerms: VOCAB_SHEET_CELLS[sheet.id],
                 rawData: VOCAB_SHEET_DATA[sheet.id]
             };
         });

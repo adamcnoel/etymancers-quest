@@ -28,6 +28,9 @@ const checks = [
     ['no internal issue references leak into UI', !/#\d+/.test(ui)],
     ['no player-facing Spellbook label remains', playerFacingSpellbookPhrases.every(phrase => !ui.includes(phrase))],
     ['grimoire layout is scalable', css.includes('.spellbook-grid')],
+    ['vocabulary review sections have their own headings and styling',
+        ui.includes("renderGroup('Cells', cells) + renderGroup('Vocabulary Words', words)") &&
+        css.includes('.grimoire-term-heading') && css.includes('.grimoire-term-count')],
     ['character layout is scalable', css.includes('.character-grid')],
     ['tablet/phone breakpoint exists', css.includes('@media (max-width: 720px)')],
     ['small-phone breakpoint exists', css.includes('@media (max-width: 420px)')],

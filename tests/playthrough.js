@@ -42,6 +42,7 @@ function loadGame() {
         'src/core/mastery.js',
         'src/core/mastery-spacing.js',
         'src/ui/ui.js',
+        'src/ui/grimoire-sort.js',
         'src/features/boss-flow.js',
         'src/core/flow-state.js',
         'src/ui/ui-navigation.js',
@@ -188,6 +189,19 @@ section('3. Grouped Grimoire chooser and cumulative spelling worksheets');
     eq('Tuck B contains five cells and six words', Object.keys(game.terms).length, 11);
     check('Tuck B has no later cells', !game.terms['mal-'] && !game.terms['am, ami-']);
     check('Tuck B retains prior words', !!game.terms.acrimonious);
+    const tuckBForward = html();
+    const tuckBCells = tuckBForward.indexOf('aria-label="Cells"');
+    const tuckBWords = tuckBForward.indexOf('aria-label="Vocabulary Words"');
+    check('Tuck B displays cells before vocabulary words', tuckBCells >= 0 && tuckBWords > tuckBCells);
+    check('Tuck B group counts are five cells and six words',
+        tuckBForward.slice(tuckBCells,tuckBWords).includes('5 terms') &&
+        tuckBForward.slice(tuckBWords).includes('6 terms'));
+    check('Tuck B does not mix words into cell rows',
+        !tuckBForward.slice(tuckBCells,tuckBWords).includes('class="grimoire-prompt">acrimonious') &&
+        tuckBForward.slice(tuckBWords).includes('class="grimoire-prompt">acrimonious'));
+    check('cell rows remain alphabetically ordered',
+        tuckBForward.slice(tuckBCells,tuckBWords).indexOf('class="grimoire-prompt">con') <
+        tuckBForward.slice(tuckBCells,tuckBWords).indexOf('class="grimoire-prompt">dolor'));
     game.player.gold = 65; game.saveGame();
 
     game.selectSpellbookForSetup('tuckA');
@@ -215,6 +229,31 @@ section('3. Grouped Grimoire chooser and cumulative spelling worksheets');
     eq('21 Balloons 2 has twenty-three cells and seven words', Object.keys(game.terms).length, 30);
     check('Balloons 2 inherits mal- but excludes older weekly words', !!game.terms['mal-'] &&
         !game.terms.flotsam && !game.terms.acrimonious);
+    const balloonsForward = html();
+    const balloonsCells = balloonsForward.indexOf('aria-label="Cells"');
+    const balloonsWords = balloonsForward.indexOf('aria-label="Vocabulary Words"');
+    check('Balloons 2 has separate review sections in the correct order',
+        balloonsCells >= 0 && balloonsWords > balloonsCells);
+    check('Balloons 2 review shows 23 cumulative cells and 7 weekly words',
+        balloonsForward.slice(balloonsCells,balloonsWords).includes('23 terms') &&
+        balloonsForward.slice(balloonsWords).includes('7 terms'));
+    check('Balloons 2 puts mal- only under cells and fickle only under words',
+        balloonsForward.slice(balloonsCells,balloonsWords).includes('class="grimoire-prompt">mal-') &&
+        !balloonsForward.slice(balloonsCells,balloonsWords).includes('class="grimoire-prompt">fickle') &&
+        balloonsForward.slice(balloonsWords).includes('class="grimoire-prompt">fickle'));
+    game.setGrimoireDirection('reverse');
+    const balloonsReverse = html();
+    const reverseCells = balloonsReverse.indexOf('aria-label="Cells"');
+    const reverseWords = balloonsReverse.indexOf('aria-label="Vocabulary Words"');
+    check('reverse review keeps both sections and their counts',
+        reverseCells >= 0 && reverseWords > reverseCells &&
+        balloonsReverse.slice(reverseCells,reverseWords).includes('23 terms') &&
+        balloonsReverse.slice(reverseWords).includes('7 terms'));
+    check('reverse review keeps cells and words in the correct sections',
+        balloonsReverse.slice(reverseCells,reverseWords).includes('class="grimoire-answer">am, ami-') &&
+        !balloonsReverse.slice(reverseCells,reverseWords).includes('class="grimoire-answer">fickle') &&
+        balloonsReverse.slice(reverseWords).includes('class="grimoire-answer">fickle'));
+    game.setGrimoireDirection('forward');
     game.currentAnswer = {type:'definition', term:'desolate'};
     check('latest word accepts both meanings', game.getDefinitionsForTerm('desolate').every(d => game.evaluateAnswer(d)));
     check('parenthetical context is ignored', game.isDefinitionMatch('deserted', 'deserted (place)'));
@@ -229,6 +268,10 @@ section('3. Grouped Grimoire chooser and cumulative spelling worksheets');
     eq('Balloons 2 save still independent', game.player.gold, 24);
     game.openGrimoire();
     check('returning to Grimoire shows categories first', html().includes('Choose your study material.'));
+    game.chooseGrimoireCategory('word-within-word');
+    game.selectSpellbookForSetup('roots11');
+    check('Word Within the Word keeps its original ungrouped review',
+        html().includes('class="grimoire-list"') && !html().includes('class="grimoire-term-group"'));
 }
 
 section('4. Shop and gear replacement');
