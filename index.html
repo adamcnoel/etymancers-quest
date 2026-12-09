@@ -137,7 +137,7 @@
 
             for (const [term, info] of Object.entries(raw)) {
                 const isMeaningList = Array.isArray(info);
-                const definitions = (isMeaningList ? info : [info.definition])
+                const definitions = (isMeaningList ? info : (Array.isArray(info.definitions) ? info.definitions : [info.definition]))
                     .filter(def => typeof def === "string" && def.trim())
                     .map(def => def.trim());
 

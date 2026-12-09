@@ -31,7 +31,7 @@ const VOCAB_WORKSHEETS = [
   {
     id: 'tuckC', name: 'Tuck C', book: 'Tuck Everlasting',
     newCells: {
-      'in-': {definition: 'in or not', aliases: ['in', 'not']},
+      'in-': {definitions: ['in', 'not'], aliases: ['in', 'not']},
       'cis, cide-': {definition: 'cut', aliases: ['cis', 'cis-', 'cide', 'cide-']},
       'dom-': {definition: 'master or house', aliases: ['dom']},
       'ambi-': {definition: 'both', aliases: ['ambi']}
@@ -48,8 +48,8 @@ const VOCAB_WORKSHEETS = [
   {
     id: 'crispin1', name: 'Crispin 1', book: 'Crispin',
     newCells: {
-      'in-': {definition: 'not or in', aliases: ['not', 'in']},
-      'ish-': {definition: 'relating to or characteristic', aliases: ['ish']}
+      'in-': {definitions: ['not', 'in'], aliases: ['not', 'in']},
+      'ish-': {definitions: ['relating to', 'characteristic'], aliases: ['ish']}
     },
     words: {
       infidel: ['an unbeliever with respect to a particular religion'],
