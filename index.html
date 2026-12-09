@@ -65,6 +65,7 @@
     <script src="src/data/roots-list-11.js"></script>
     <script src="src/data/roots-list-12.js"></script>
     <script src="src/data/words.js"></script>
+    <script src="src/data/words-list-21.js"></script>
     <script src="src/data/equipment.js"></script>
     <script>
         // Remembers which word list was played last.
@@ -104,18 +105,28 @@
                 rawData: ROOTS_LIST_12
             },
             words: {
-                name: "Vocabulary Words",
-                grade: "easier — 4th grade",
-                blurb: "Whole words with several possible meanings — any one of them counts.",
+                name: "Vocabulary Words · Earlier List",
+                grade: "List number pending",
+                blurb: "Original vocabulary words and word-part cells; worksheet title not yet identified.",
                 termLabel: "word",
                 definePrompt: term => `What is the definition of '${term}'?`,
                 rawData: WORDS
+            },
+            words21: {
+                name: "Spelling List 21 · Balloons 2",
+                grade: "List 21",
+                blurb: "Five earlier cells, three new cells, and seven current vocabulary words.",
+                termLabel: "word",
+                definePrompt: term => Object.prototype.hasOwnProperty.call(VOCAB_LIST_21_CELLS, term)
+                    ? `What does '${term}' mean?`
+                    : `What is the definition of '${term}'?`,
+                rawData: WORDS_LIST_21
             }
         };
 
-        // Both list shapes collapse to {term: {definitions: [...], examples: [...]}}:
+        // Both list shapes collapse to {term: {definitions: [...], examples: [...], aliases: [...]}}:
         //   roots.js  -> {definition: "feeling", examples: [...]}
-        //   words.js  -> ["bitter", "angry", ...]
+        //   words.js / words-list-21.js -> ["friendly and pleasant"] or {definition: "love", aliases: [...]}
         function normalizeWordList(raw) {
             const terms = {};
 
@@ -128,7 +139,10 @@
                 if (!definitions.length) continue;
                 terms[term] = {
                     definitions,
-                    examples: isMeaningList ? [] : (info.examples || [])
+                    examples: isMeaningList ? [] : (info.examples || []),
+                    aliases: !isMeaningList && Array.isArray(info.aliases)
+                        ? info.aliases.map(alias => String(alias).trim().toLowerCase())
+                        : []
                 };
             }
 
@@ -360,8 +374,9 @@
                     return this.getDefinitionsForTerm(term)
                         .some(def => this.isDefinitionMatch(userAnswer, def));
                 }
-                return this.getTermsForDefinition(definition)
-                    .includes(userAnswer.trim().toLowerCase());
+                const typed = userAnswer.trim().toLowerCase();
+                return this.getTermsForDefinition(definition).some(candidate =>
+                    candidate === typed || this.terms[candidate]?.aliases?.includes(typed));
             }
 
             revealAnswer() {
