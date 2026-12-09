@@ -190,32 +190,51 @@
     proto.renderGrimoireRows = function () {
         if (!this.wordSet) return '';
 
-        if (grimoireDirection === 'reverse') {
-            const rows = [];
-            Object.keys(this.terms).forEach(term => {
-                this.getDefinitionsForTerm(term).forEach(definition => {
-                    rows.push(`<div class="grimoire-row">
+        // Keep the existing row layout and mastery chips for either direction.
+        // The sorting layer orders this.terms before calling this renderer.
+        const renderTerms = terms => {
+            if (grimoireDirection === 'reverse') {
+                return terms.flatMap(term => this.getDefinitionsForTerm(term).map(definition => `
+                    <div class="grimoire-row">
                         <div class="grimoire-prompt">${safe(definition)}</div>
                         <div class="grimoire-answer">${safe(term)}</div>
                         <div class="mastery-chip" data-stage="${masteryFor(term)}">${masteryFor(term)}</div>
-                    </div>`);
-                });
-            });
-            return rows.join('');
+                    </div>`)).join('');
+            }
+
+            return terms.map(term => {
+                const definitions = this.getDefinitionsForTerm(term);
+                const examples = this.getExamplesForTerm(term);
+                return `<div class="grimoire-row">
+                    <div class="grimoire-prompt">${safe(term)}</div>
+                    <div class="grimoire-answer">
+                        ${definitions.map(safe).join(' · ')}
+                        ${examples.length ? `<div class="grimoire-examples">${examples.map(safe).join(', ')}</div>` : ''}
+                    </div>
+                    <div class="mastery-chip" data-stage="${masteryFor(term)}">${masteryFor(term)}</div>
+                </div>`;
+            }).join('');
+        };
+
+        const terms = Object.keys(this.terms);
+        if (this.wordSet.category !== 'spelling-vocab' || !this.wordSet.cellTerms) {
+            return renderTerms(terms);
         }
 
-        return Object.keys(this.terms).map(term => {
-            const definitions = this.getDefinitionsForTerm(term);
-            const examples = this.getExamplesForTerm(term);
-            return `<div class="grimoire-row">
-                <div class="grimoire-prompt">${safe(term)}</div>
-                <div class="grimoire-answer">
-                    ${definitions.map(safe).join(' · ')}
-                    ${examples.length ? `<div class="grimoire-examples">${examples.map(safe).join(', ')}</div>` : ''}
-                </div>
-                <div class="mastery-chip" data-stage="${masteryFor(term)}">${masteryFor(term)}</div>
-            </div>`;
-        }).join('');
+        const cellTerms = this.wordSet.cellTerms;
+        const cells = terms.filter(term => Object.prototype.hasOwnProperty.call(cellTerms, term));
+        const words = terms.filter(term => !Object.prototype.hasOwnProperty.call(cellTerms, term));
+
+        const renderGroup = (title, groupTerms) => `
+            <section class="grimoire-term-group" aria-label="${title}">
+                <h3 class="grimoire-term-heading">
+                    ${title}
+                    <span class="grimoire-term-count">${groupTerms.length} terms</span>
+                </h3>
+                ${renderTerms(groupTerms)}
+            </section>`;
+
+        return renderGroup('Cells', cells) + renderGroup('Vocabulary Words', words);
     };
 
     proto.setGrimoireDirection = function (direction) {

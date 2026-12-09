@@ -20,7 +20,7 @@ The Grimoire selector has two top-level categories:
 - **The Word Within the Word**: independent numbered Lists #10 (`roots`), #11 (`roots11`) and #12 (`roots12`).
 - **Spelling / Vocabulary**: nine worksheets, ordered from Tuck A/B/C to Crispin 1/2/4, Crispin & Middle Ages 5, then 21 Balloons 1/2. Crispin 3 was not in the supplied archive.
 
-For spelling lists, **cells accumulate forward**, while weekly vocabulary words belong only to their own list. The cumulative cell count goes from 2 on Tuck A to 23 on 21 Balloons 2. Repeated cells (`in-`, `ject-`, and `trans`) do not become duplicated terms.
+For spelling lists, **cells accumulate forward**, while weekly vocabulary words belong only to their own list. On each spelling Grimoire's review page, they appear in separate **Cells** and **Vocabulary Words** sections (with counts), in either review direction. The Word Within the Word review layout is unchanged. The cumulative cell count goes from 2 on Tuck A to 23 on 21 Balloons 2. Repeated cells (`in-`, `ject-`, and `trans`) do not become duplicated terms.
 
 Every Grimoire keeps independent mastery, gold, equipment and boss-campaign progress. Existing save IDs are unchanged: **Tuck B** retains `words`, **21 Balloons 2** retains `words21`, and Word Within the Word List #10 retains `roots`. The relative sequence across books is inferred from the filenames rather than verified school dates, and can be reordered without changing saved progress.
 

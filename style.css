@@ -250,6 +250,30 @@ body {
     border-top: 1px solid #006600;
 }
 
+/* Spelling/vocabulary review: cumulative cells first, then this week's words. */
+.grimoire-term-group + .grimoire-term-group {
+    margin-top: 22px;
+}
+
+.grimoire-term-heading {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 12px 0 8px;
+    border-bottom: 1px solid #006600;
+    color: #aaffaa;
+    font-size: 1rem;
+}
+
+.grimoire-term-count {
+    color: #77bb77;
+    font-size: 0.8rem;
+    font-weight: normal;
+}
+
 .grimoire-row {
     display: grid;
     grid-template-columns: minmax(100px, 0.8fr) minmax(180px, 2fr) auto;
