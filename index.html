@@ -65,7 +65,7 @@
     <script src="src/data/roots-list-11.js"></script>
     <script src="src/data/roots-list-12.js"></script>
     <script src="src/data/words.js"></script>
-    <script src="src/data/words-list-21.js"></script>
+    <script src="src/data/vocab-archive.js"></script>
     <script src="src/data/equipment.js"></script>
     <script>
         // Remembers which word list was played last.
@@ -86,6 +86,8 @@
                 blurb: "25 Greek and Latin word parts, with examples, from The Word Within the Word List #10.",
                 termLabel: "root",
                 definePrompt: term => `What does '${term}' mean?`,
+                category: 'word-within-word',
+                sortOrder: 10,
                 rawData: ROOTS
             },
             roots11: {
@@ -94,6 +96,8 @@
                 blurb: "25 Greek and Latin word parts from The Word Within the Word, List #11.",
                 termLabel: "root",
                 definePrompt: term => `What does '${term}' mean?`,
+                category: 'word-within-word',
+                sortOrder: 11,
                 rawData: ROOTS_LIST_11
             },
             roots12: {
@@ -102,31 +106,32 @@
                 blurb: "25 Greek and Latin word parts from The Word Within the Word, List #12.",
                 termLabel: "root",
                 definePrompt: term => `What does '${term}' mean?`,
+                category: 'word-within-word',
+                sortOrder: 12,
                 rawData: ROOTS_LIST_12
             },
-            words: {
-                name: "Vocabulary Words · Earlier List",
-                grade: "List number pending",
-                blurb: "Original vocabulary words and word-part cells; worksheet title not yet identified.",
-                termLabel: "word",
-                definePrompt: term => `What is the definition of '${term}'?`,
-                rawData: WORDS
-            },
-            words21: {
-                name: "Spelling List 21 · Balloons 2",
-                grade: "List 21",
-                blurb: "Five earlier cells, three new cells, and seven current vocabulary words.",
-                termLabel: "word",
-                definePrompt: term => Object.prototype.hasOwnProperty.call(VOCAB_LIST_21_CELLS, term)
+
+        };
+
+        // Register spelling sheets in chronological order; existing save IDs stay stable.
+        VOCAB_WORKSHEETS.forEach((sheet, index) => {
+            WORD_SETS[sheet.id] = {
+                name: sheet.name,
+                grade: sheet.book,
+                blurb: `${Object.keys(VOCAB_SHEET_CELLS[sheet.id]).length} cumulative cells · ${Object.keys(sheet.words).length} vocabulary words.`,
+                category: 'spelling-vocab',
+                sortOrder: index,
+                termLabel: 'word',
+                definePrompt: term => Object.prototype.hasOwnProperty.call(VOCAB_SHEET_CELLS[sheet.id], term)
                     ? `What does '${term}' mean?`
                     : `What is the definition of '${term}'?`,
-                rawData: WORDS_LIST_21
-            }
-        };
+                rawData: VOCAB_SHEET_DATA[sheet.id]
+            };
+        });
 
         // Both list shapes collapse to {term: {definitions: [...], examples: [...], aliases: [...]}}:
         //   roots.js  -> {definition: "feeling", examples: [...]}
-        //   words.js / words-list-21.js -> ["friendly and pleasant"] or {definition: "love", aliases: [...]}
+        //   words.js / vocab-archive.js -> ["friendly and pleasant"] or {definition: "love", aliases: [...]}
         function normalizeWordList(raw) {
             const terms = {};
 

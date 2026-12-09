@@ -47,7 +47,7 @@ function loadGame() {
         'src/ui/ui-navigation.js',
         'src/features/inventory.js'
     ];
-    const data = ['src/data/roots.js','src/data/roots-list-11.js','src/data/roots-list-12.js','src/data/words.js','src/data/words-list-21.js','src/data/equipment.js'];
+    const data = ['src/data/roots.js','src/data/roots-list-11.js','src/data/roots-list-12.js','src/data/words.js','src/data/vocab-archive.js','src/data/equipment.js'];
     const src = data
         .map(f => fs.readFileSync(path.join(ROOT, f), 'utf8')).join('\n')
         + '\n' + inline
@@ -88,7 +88,7 @@ section('1. Boot, lists, save isolation');
     store = {}; resetDom();
     const m = loadGame();
     m.game.showStart();
-    check('first launch shows picker', html().includes('Choose a Grimoire') || html().includes('CHOOSE YOUR SPELLBOOK'));
+    check('first launch shows picker', html().includes('The Word Within the Word') && html().includes('Spelling / Vocabulary'));
     m.game.chooseWordSet('roots');
     eq('roots list active', m.game.wordSet.id, 'roots');
     eq('original Roots list is labeled List #10', m.game.wordSet.name, 'The Word Within the Word · List #10');
@@ -164,41 +164,67 @@ section('2. Casting, streaks, rewards, answer matching');
     check('reverse root accepted', game.evaluateAnswer(sampleRoot));
 }
 
-section('3. Vocabulary worksheet isolation and forward-only cumulative cells');
+section('3. Grouped Grimoire chooser and cumulative spelling worksheets');
 {
     const {game} = freshGame('words');
-    eq('earlier vocabulary Grimoire keeps its original save ID', game.wordSet.id, 'words');
-    eq('earlier worksheet retains eleven entries', Object.keys(game.terms).length, 11);
-    game.currentAnswer = {type:'definition', term:'acrimonious'};
-    check('earlier word still accepts all original meanings', game.getDefinitionsForTerm('acrimonious').every(d => game.evaluateAnswer(d)));
-    check('earlier cells still include dolor', game.terms.dolor.definitions.includes('pain'));
-    check('earlier sheet does not gain new cells', !game.terms['am, ami-'] && !game.terms['inter-'] && !game.terms['mal-']);
-    check('earlier sheet does not gain new words', !game.terms.fickle && !game.terms.desolate);
+    game.openGrimoire();
+    check('Grimoire first presents exactly two categories',
+        (html().match(/class="spellbook-card"/g) || []).length === 2);
+    check('both study families are named', html().includes('The Word Within the Word') &&
+        html().includes('Spelling / Vocabulary'));
+    check('no individual worksheets shown before category choice', !html().includes('Tuck B'));
+    game.chooseGrimoireCategory('word-within-word');
+    check('roots family contains all three numbered lists', html().includes('List #10') &&
+        html().includes('List #11') && html().includes('List #12'));
+    check('roots family excludes spelling lists', !html().includes('Tuck A'));
+    game.openGrimoire();
+    game.chooseGrimoireCategory('spelling-vocab');
+    check('spelling category contains nine chronological sheets', 
+        (html().match(/spellbook-card/g) || []).length === 9 &&
+        html().includes('Tuck A') && html().includes('Tuck B') &&
+        html().includes('Crispin 2') && html().includes('21 Balloons 2'));
+    check('spelling category excludes numbered roots', !html().includes('List #11'));
+    eq('Tuck B keeps the original words save ID', game.wordSet.id, 'words');
+    eq('Tuck B contains five cells and six words', Object.keys(game.terms).length, 11);
+    check('Tuck B has no later cells', !game.terms['mal-'] && !game.terms['am, ami-']);
+    check('Tuck B retains prior words', !!game.terms.acrimonious);
     game.player.gold = 65; game.saveGame();
 
-    game.chooseWordSet('words21');
-    eq('List 21 uses a new Grimoire ID', game.wordSet.id, 'words21');
-    eq('List 21 contains eight cells and seven words', Object.keys(game.terms).length, 15);
-    eq('List 21 starts with separate progress', game.player.gold, 0);
-    check('List 21 inherits older cells', game.terms.con && game.terms.dolor);
-    check('List 21 excludes older weekly vocabulary', !game.terms.ravine && !game.terms.acrimonious);
+    game.selectSpellbookForSetup('tuckA');
+    eq('Tuck A contains two cells and six words', Object.keys(game.terms).length, 8);
+    check('Tuck A excludes Tuck B cells', !game.terms.gress && !game.terms.dolor);
+    game.selectSpellbookForSetup('tuckC');
+    eq('Tuck C contains nine cells and six words', Object.keys(game.terms).length, 15);
+    check('Tuck C excludes later Crispin words', !game.terms.strident);
+    game.selectSpellbookForSetup('crispin1');
+    eq('Crispin 1 has ten cells', Object.keys(game.terms).length, 16);
+    game.selectSpellbookForSetup('crispin2');
+    eq('Crispin 2 has fourteen cells', Object.keys(game.terms).length, 20);
+    game.selectSpellbookForSetup('crispin4');
+    eq('Crispin 4 has seventeen cells', Object.keys(game.terms).length, 23);
+    game.selectSpellbookForSetup('crispinMA5');
+    eq('Crispin & Middle Ages 5 has twenty cells', Object.keys(game.terms).length, 26);
+    game.selectSpellbookForSetup('balloons1');
+    eq('21 Balloons 1 has twenty-one cells and seven words', Object.keys(game.terms).length, 28);
+    check('mal- is introduced in Balloons 1', !!game.terms['mal-'] && !game.terms['am, ami-']);
+    game.selectSpellbookForSetup('words21');
+    eq('21 Balloons 2 has twenty-three cells and seven words', Object.keys(game.terms).length, 30);
+    check('Balloons 2 inherits mal- but excludes older weekly words', !!game.terms['mal-'] &&
+        !game.terms.flotsam && !game.terms.acrimonious);
     game.currentAnswer = {type:'definition', term:'desolate'};
-    check('List 21 accepts both printed meanings', game.getDefinitionsForTerm('desolate').every(d => game.evaluateAnswer(d)));
-    check('parenthetical context remains ignored', game.isDefinitionMatch('deserted', 'deserted (place)'));
-    game.currentAnswer = {type:'term', term:'desolate', definition:'miserable (person)'};
-    check('reverse current word accepted', game.evaluateAnswer('desolate'));
+    check('latest word accepts both meanings', game.getDefinitionsForTerm('desolate').every(d => game.evaluateAnswer(d)));
+    check('parenthetical context is ignored', game.isDefinitionMatch('deserted', 'deserted (place)'));
     game.currentAnswer = {type:'term', term:'am, ami-', definition:'love'};
-    check('multi-form cell accepts am', game.evaluateAnswer('am'));
-    check('multi-form cell accepts ami', game.evaluateAnswer('ami'));
-    check('multi-form cell accepts printed form', game.evaluateAnswer('am, ami-'));
-    game.currentAnswer = {type:'term', term:'inter-', definition:'between'};
-    check('prefix cell accepts inter without hyphen', game.evaluateAnswer('inter'));
+    check('multi-form cell accepts am and ami', game.evaluateAnswer('am') && game.evaluateAnswer('ami'));
+    game.currentAnswer = {type:'term', term:'ign/ignis-', definition:'fire'};
+    check('historic multi-form cell accepts ignis', game.evaluateAnswer('ignis'));
     game.player.gold = 24; game.saveGame();
-    game.chooseWordSet('words');
-    eq('older vocabulary saves survive selecting List 21', game.player.gold, 65);
-    check('older vocabulary words remain on their own sheet', !!game.terms.acrimonious && !game.terms.fickle);
-    game.chooseWordSet('words21');
-    eq('List 21 saves survive switching', game.player.gold, 24);
+    game.selectSpellbookForSetup('words');
+    eq('Tuck B save still independent', game.player.gold, 65);
+    game.selectSpellbookForSetup('words21');
+    eq('Balloons 2 save still independent', game.player.gold, 24);
+    game.openGrimoire();
+    check('returning to Grimoire shows categories first', html().includes('Choose your study material.'));
 }
 
 section('4. Shop and gear replacement');

@@ -1,33 +1,42 @@
-// Ensure weekly vocabulary worksheets are independent and cells grow forward only.
-const fs=require('fs'); const path=require('path'); const assert=require('assert');
-const root=path.resolve(__dirname,'..');
-const old=fs.readFileSync(path.join(root,'src/data/words.js'),'utf8');
-const newText=fs.readFileSync(path.join(root,'src/data/words-list-21.js'),'utf8');
-const d=new Function(old+'\n'+newText+'\nreturn {WORDS,VOCAB_LIST_21_TITLE,VOCAB_LIST_21_CELLS,VOCAB_LIST_21_WORDS,WORDS_LIST_21};')();
-assert.strictEqual(d.VOCAB_LIST_21_TITLE,'21 Balloons 2');
-assert.deepStrictEqual(Object.keys(d.WORDS),['con','trans','gress','re','dolor','ravine','condolences','regress','nomadic','skeptical','acrimonious']);
-assert.strictEqual(Object.keys(d.WORDS).length,11);
-assert(!Object.hasOwn(d.WORDS,'am, ami-'));
-assert(!Object.hasOwn(d.WORDS,'inter-'));
-assert(!Object.hasOwn(d.WORDS,'mal-'));
-assert(!Object.hasOwn(d.WORDS,'fickle'));
-assert.deepStrictEqual(Object.keys(d.VOCAB_LIST_21_CELLS),['con','trans','gress','re','dolor','am, ami-','inter-','mal-']);
-assert.deepStrictEqual(Object.keys(d.VOCAB_LIST_21_WORDS),['fickle','desolate','paltry','amiable','cordial','intermittent','contrite']);
-assert.deepStrictEqual(Object.keys(d.WORDS_LIST_21),[...Object.keys(d.VOCAB_LIST_21_CELLS),...Object.keys(d.VOCAB_LIST_21_WORDS)]);
-assert.strictEqual(Object.keys(d.WORDS_LIST_21).length,15);
-assert(!Object.hasOwn(d.WORDS_LIST_21,'acrimonious'));
-for(const word of ['con','trans','gress','re','dolor'])assert.deepStrictEqual(d.VOCAB_LIST_21_CELLS[word],d.WORDS[word]);
-assert.deepStrictEqual(d.VOCAB_LIST_21_CELLS['am, ami-'].aliases,['am','ami','ami-']);
-assert.deepStrictEqual(d.VOCAB_LIST_21_CELLS['inter-'].aliases,['inter']);
-assert.deepStrictEqual(d.VOCAB_LIST_21_CELLS['mal-'].aliases,['mal']);
-assert.deepStrictEqual(d.VOCAB_LIST_21_WORDS.desolate,['deserted (place)','miserable (person)']);
-assert.deepStrictEqual(d.VOCAB_LIST_21_WORDS.paltry,['small','meager (amount)']);
-assert.deepStrictEqual(d.VOCAB_LIST_21_WORDS.intermittent,['occurring at irregular intervals','sporadic']);
-assert.deepStrictEqual(d.VOCAB_LIST_21_WORDS.contrite,["truly sorry (for something you've done)"]);
-const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
-assert(html.includes('src="src/data/words-list-21.js"'));
-assert(html.includes('words21: {'));
-assert(html.includes('rawData: WORDS_LIST_21'));
-assert(html.includes('rawData: WORDS'));
+// Regression: nine spelling worksheets, chronological cell inheritance, and save IDs.
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert');
+const ROOT = path.resolve(__dirname, '..');
+const original = fs.readFileSync(path.join(ROOT, 'src/data/words.js'), 'utf8');
+const archive = fs.readFileSync(path.join(ROOT, 'src/data/vocab-archive.js'), 'utf8');
+const d = new Function(original + '\n' + archive +
+  '\nreturn {WORDS,VOCAB_WORKSHEETS,VOCAB_SHEET_CELLS,VOCAB_SHEET_DATA};')();
+const ids = ['tuckA','words','tuckC','crispin1','crispin2','crispin4','crispinMA5','balloons1','words21'];
+const cellCounts = [2,5,9,10,14,17,20,21,23];
+const wordCounts = [6,6,6,6,6,6,6,7,7];
+assert.deepStrictEqual(d.VOCAB_WORKSHEETS.map(s => s.id), ids);
+for (let i = 0; i < ids.length; i++) {
+  const id = ids[i], sheet = d.VOCAB_WORKSHEETS[i];
+  assert.strictEqual(Object.keys(d.VOCAB_SHEET_CELLS[id]).length, cellCounts[i], id + ': cells');
+  assert.strictEqual(Object.keys(sheet.words).length, wordCounts[i], id + ': weekly words');
+  assert.strictEqual(Object.keys(d.VOCAB_SHEET_DATA[id]).length, cellCounts[i] + wordCounts[i], id + ': total terms');
+  if (i) {
+    for (const cell of Object.keys(d.VOCAB_SHEET_CELLS[ids[i - 1]]))
+      assert(Object.hasOwn(d.VOCAB_SHEET_CELLS[id], cell), id + ': missing prior cell ' + cell);
+  }
+}
+assert.deepStrictEqual(d.VOCAB_SHEET_DATA.words, d.WORDS, 'Tuck B content must match legacy save');
+assert(!Object.hasOwn(d.VOCAB_SHEET_DATA.tuckA, 'gress'));
+assert(!Object.hasOwn(d.VOCAB_SHEET_DATA.words, 'in-'));
+assert(!Object.hasOwn(d.VOCAB_SHEET_DATA.words, 'mal-'));
+assert(!Object.hasOwn(d.VOCAB_SHEET_DATA.balloons1, 'am, ami-'));
+assert(Object.hasOwn(d.VOCAB_SHEET_DATA.balloons1, 'mal-'));
+assert(Object.hasOwn(d.VOCAB_SHEET_DATA.words21, 'mal-'));
+assert(!Object.hasOwn(d.VOCAB_SHEET_DATA.words21, 'flotsam'));
+assert(!Object.hasOwn(d.VOCAB_SHEET_DATA.words21, 'acrimonious'));
+assert.deepStrictEqual(d.VOCAB_SHEET_CELLS.words21['am, ami-'].aliases, ['am','ami','ami-']);
+assert.deepStrictEqual(d.VOCAB_SHEET_CELLS.crispin2['ign/ignis-'].aliases, ['ign','ign-','ignis','ignis-']);
+assert.deepStrictEqual(d.VOCAB_WORKSHEETS[8].words.contrite, ["truly sorry (for something you've done)"]);
+const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+assert(html.includes('src="src/data/vocab-archive.js"'));
+assert(html.includes('VOCAB_WORKSHEETS.forEach'));
+assert(html.includes("category: 'word-within-word'"));
+assert(html.includes("category: 'spelling-vocab'"));
 assert(html.includes('this.terms[candidate]?.aliases?.includes(typed)'));
-console.log('PASS: old worksheet unchanged, 8 forward-cumulative cells and 7 current words, distinct save IDs');
+console.log('PASS: all nine worksheets, 23 cumulative Balloons 2 cells, separate weekly words, stable saves');

@@ -21,6 +21,24 @@
 
     let grimoireDirection = 'forward';
 
+    proto.grimoireSetsForSelection = function () {
+        return Object.values(WORD_SETS)
+            .filter(set => set.category === this._grimoireCategory)
+            .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+    };
+
+    // Every new trip into Grimoire begins with the two study families.
+    proto.openGrimoire = function () {
+        this._grimoireCategory = null;
+        this.showSpellbookSetup();
+    };
+
+    proto.chooseGrimoireCategory = function (category) {
+        if (category !== 'word-within-word' && category !== 'spelling-vocab') return;
+        this._grimoireCategory = category;
+        this.showSpellbookSetup();
+    };
+
     function area() {
         return document.getElementById('game-area');
     }
@@ -66,7 +84,7 @@
             nav.setAttribute('aria-label', 'Game navigation');
             nav.innerHTML = `
                 <button type="button" onclick="game.showMainMenu()">Menu</button>
-                <button type="button" onclick="game.showSpellbookSetup()">Grimoire</button>
+                <button type="button" onclick="game.openGrimoire()">Grimoire</button>
                 <button type="button" onclick="game.showShop()">Emporium</button>`;
             main.appendChild(nav);
         }
@@ -110,7 +128,7 @@
                     </div>
                     <div class="menu-actions">
                         <button class="primary-action" onclick="game.askQuestion()">Continue Casting</button>
-                        <button onclick="game.showSpellbookSetup()">Grimoire</button>
+                        <button onclick="game.openGrimoire()">Grimoire</button>
                         <button onclick="game.showCharacterSheet()">Etymancer</button>
                         <button onclick="game.showShop()">Arcane Emporium</button>
                         <button onclick="game.showHelp()">How to Play</button>
@@ -140,7 +158,7 @@
     };
 
     proto.renderSpellbookCards = function () {
-        return Object.values(WORD_SETS).map(set => {
+        return this.grimoireSetsForSelection().map(set => {
             const active = this.wordSet && set.id === this.wordSet.id;
             const count = Object.keys(set.terms).length;
             let progress = '';
@@ -164,6 +182,7 @@
 
     proto.selectSpellbookForSetup = function (setId) {
         if (!WORD_SETS[setId]) return;
+        this._grimoireCategory = WORD_SETS[setId].category;
         if (!this.wordSet || this.wordSet.id !== setId) this.activateWordSet(setId);
         this.showSpellbookSetup();
     };
@@ -209,7 +228,7 @@
         const gameArea = area();
         if (!gameArea) return;
 
-        const activeContent = this.wordSet ? `
+        const activeContent = this.wordSet && this.wordSet.category === this._grimoireCategory ? `
             <section class="grimoire-panel">
                 <div class="section-heading-row">
                     <div class="screen-title">${safe(this.wordSet.name)}</div>
@@ -228,10 +247,30 @@
                 <div class="screen-title">Choose a Grimoire to review its contents.</div>
             </section>`;
 
-        gameArea.innerHTML = `
+        const choosingFamily = !this._grimoireCategory;
+        const familyName = this._grimoireCategory === 'word-within-word'
+            ? 'The Word Within the Word'
+            : 'Spelling / Vocabulary';
+        gameArea.innerHTML = choosingFamily ? `
             <section class="screen-section spellbook-setup">
                 <div class="screen-kicker">GRIMOIRE</div>
-                <div class="screen-title">${this.wordSet ? 'Review or change your study material.' : 'Choose your study material.'}</div>
+                <div class="screen-title">Choose your study material.</div>
+                <div class="spellbook-grid">
+                    <button class="spellbook-card" onclick="game.chooseGrimoireCategory('word-within-word')">
+                        <span class="spellbook-name">The Word Within the Word</span>
+                        <span class="spellbook-blurb">Greek and Latin roots · numbered lists</span>
+                    </button>
+                    <button class="spellbook-card" onclick="game.chooseGrimoireCategory('spelling-vocab')">
+                        <span class="spellbook-name">Spelling / Vocabulary</span>
+                        <span class="spellbook-blurb">Weekly spelling lists · cumulative cells</span>
+                    </button>
+                </div>
+                ${this.wordSet ? '<div class="view-actions"><button onclick="game.showMainMenu()">Main Menu</button></div>' : ''}
+            </section>` : `
+            <section class="screen-section spellbook-setup">
+                <div class="screen-kicker">GRIMOIRE / ${safe(familyName)}</div>
+                <div class="screen-title">Choose a list to study.</div>
+                <div class="view-actions"><button onclick="game.openGrimoire()">Back to Categories</button></div>
                 <div class="spellbook-grid">${this.renderSpellbookCards()}</div>
                 ${activeContent}
             </section>`;

@@ -15,15 +15,14 @@ You can also open `index.html` directly in a modern browser.
 
 ## Grimoire data
 
-The game ships with five independent Grimoire datasets:
+The Grimoire selector has two top-level categories:
 
-- **The Word Within the Word · List #10** (`src/data/roots.js`, internal ID `roots`) — the original 25 Greek/Latin word parts and examples; existing progress is preserved.
-- **The Word Within the Word · List #11** (`src/data/roots-list-11.js`) — 25 word parts, meanings, examples, and origins from the earlier study sheet.
-- **The Word Within the Word · List #12** (`src/data/roots-list-12.js`) — 25 word parts, meanings, examples, and origins from the latest study sheet.
-- **Vocabulary Words · Earlier List** (`src/data/words.js`, legacy ID `words`) — the original five cells and six vocabulary words, unchanged. Worksheet number pending.
-- **Spelling List 21 · Balloons 2** (`src/data/words-list-21.js`, ID `words21`) — five inherited cells plus three new ones, and seven current words. Earlier weekly vocabulary does not carry forward.
+- **The Word Within the Word**: independent numbered Lists #10 (`roots`), #11 (`roots11`) and #12 (`roots12`).
+- **Spelling / Vocabulary**: nine worksheets, ordered from Tuck A/B/C to Crispin 1/2/4, Crispin & Middle Ages 5, then 21 Balloons 1/2. Crispin 3 was not in the supplied archive.
 
-Each Grimoire has its own save namespace (`etymancerSave:roots`, `etymancerSave:roots11`, `etymancerSave:roots12`, `etymancerSave:words`, or `etymancerSave:words21`), including spell count, gold, equipment, mana, mastery, and campaign progress. List #10 keeps the legacy internal ID `roots` so existing saves and campaign progress continue to work after its display name changes. Each spelling worksheet remains a separate Grimoire. **Cells accumulate forward** into later worksheets; old Grimoires never acquire later cells or words. Existing save data for the earlier vocabulary worksheet is unchanged.
+For spelling lists, **cells accumulate forward**, while weekly vocabulary words belong only to their own list. The cumulative cell count goes from 2 on Tuck A to 23 on 21 Balloons 2. Repeated cells (`in-`, `ject-`, and `trans`) do not become duplicated terms.
+
+Every Grimoire keeps independent mastery, gold, equipment and boss-campaign progress. Existing save IDs are unchanged: **Tuck B** retains `words`, **21 Balloons 2** retains `words21`, and Word Within the Word List #10 retains `roots`. The relative sequence across books is inferred from the filenames rather than verified school dates, and can be reordered without changing saved progress.
 
 ## Core study loop
 
@@ -98,7 +97,7 @@ Those entry assets intentionally remain at the repository root so browser/PWA pa
 │   │   ├── roots-list-11.js   # Word Within the Word List #11
 │   │   ├── roots-list-12.js   # Word Within the Word List #12
 │   │   ├── words.js           # Earlier Vocabulary Words data (legacy ID: words)
-│   │   ├── words-list-21.js   # Spelling List 21: inherited/new cells and current words
+│   │   ├── vocab-archive.js   # Nine vocabulary sheets with forward-only cumulative cells
 │   │   ├── equipment.js       # Equipment catalog
 │   │   └── bosses.js          # Six-boss roster/data
 │   ├── core/
@@ -149,21 +148,17 @@ const ROOTS = {
 };
 ```
 
-`src/data/words.js` is the original earlier worksheet, preserving its old `words` save ID and all 11 original entries. `src/data/words-list-21.js` inherits only its five known cells and adds the three new ones alongside List 21's seven words:
+`src/data/words.js` remains the original **Tuck B** dataset and preserves its legacy `words` save ID. `src/data/vocab-archive.js` defines the nine worksheets' *new* cells and *weekly* words. One chronological accumulator builds each independent list:
 
 ```js
-const VOCAB_LIST_21_CELLS = {
-  con: WORDS.con,
-  // ... other previously learned cells ...
-  "am, ami-": {definition: "love", aliases: ["am", "ami", "ami-"]}
-};
-const VOCAB_LIST_21_WORDS = {
-  desolate: ["deserted (place)", "miserable (person)"]
-};
-const WORDS_LIST_21 = {...VOCAB_LIST_21_CELLS, ...VOCAB_LIST_21_WORDS};
+let cumulativeVocabularyCells = {};
+VOCAB_WORKSHEETS.forEach(sheet => {
+  cumulativeVocabularyCells = {...cumulativeVocabularyCells, ...sheet.newCells};
+  VOCAB_SHEET_CELLS[sheet.id] = {...cumulativeVocabularyCells};
+  VOCAB_SHEET_DATA[sheet.id] = {...cumulativeVocabularyCells, ...sheet.words};
+});
 ```
 
-For List 22, add a new data file and Grimoire ID. Include all previously learned cells plus any new cells, but only List 22's weekly words. Never change earlier Grimoire content when introducing a newer list. The older worksheet's exact title is still unknown and can be renamed later without changing its save ID.
-
+To add the next worksheet, append a new entry with a unique Grimoire ID, its newly introduced cells and only its vocabulary words. Earlier sheets remain unchanged. The missing Crispin 3 sheet can be inserted later if provided, without changing existing save IDs.
 
 Parenthetical context is ignored during definition matching. If several words share a meaning, keep the shared meaning text consistent so reverse-direction questions can accept all valid terms.

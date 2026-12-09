@@ -37,7 +37,7 @@
                 </div>
                 <div class="menu-actions">
                     <button class="primary-action" onclick="game.askQuestion()">${primaryLabel}</button>
-                    <button onclick="game.showSpellbookSetup()">Grimoire</button>
+                    <button onclick="game.openGrimoire()">Grimoire</button>
                     <button onclick="game.showCharacterSheet()">Etymancer</button>
                     <button onclick="game.showShop()">Arcane Emporium</button>
                     <button onclick="game.showHelp()">How to Play</button>
