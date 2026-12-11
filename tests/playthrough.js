@@ -256,6 +256,16 @@ section('3. Grouped Grimoire chooser and cumulative spelling worksheets');
     game.setGrimoireDirection('forward');
     game.currentAnswer = {type:'definition', term:'desolate'};
     check('latest word accepts both meanings', game.getDefinitionsForTerm('desolate').every(d => game.evaluateAnswer(d)));
+    check('single printed meaning deserted is accepted', game.evaluateAnswer('deserted'));
+    check('single printed meaning miserable is accepted', game.evaluateAnswer('miserable'));
+    check('two correct meanings in one answer are accepted', game.evaluateAnswer('deserted, miserable'));
+    check('two correct meanings with semicolon are accepted', game.evaluateAnswer('miserable; deserted'));
+    check('mixed correct and incorrect meanings are rejected', !game.evaluateAnswer('deserted, banana'));
+    check('empty additional meaning is rejected', !game.evaluateAnswer('deserted,'));
+    game.currentAnswer = {type:'definition', term:'cordial'};
+    check('single school definition containing a comma still works',
+        game.evaluateAnswer('warm, gracious and welcoming'));
+    game.currentAnswer = {type:'definition', term:'desolate'};
     check('parenthetical context is ignored', game.isDefinitionMatch('deserted', 'deserted (place)'));
     game.currentAnswer = {type:'term', term:'am, ami-', definition:'love'};
     check('multi-form cell accepts am and ami', game.evaluateAnswer('am') && game.evaluateAnswer('ami'));
