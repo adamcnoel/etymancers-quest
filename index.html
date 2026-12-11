@@ -379,8 +379,19 @@
             evaluateAnswer(userAnswer) {
                 const {type, term, definition} = this.currentAnswer;
                 if (type === "definition") {
-                    return this.getDefinitionsForTerm(term)
-                        .some(def => this.isDefinitionMatch(userAnswer, def));
+                    const definitions = this.getDefinitionsForTerm(term);
+
+                    // Accept one valid meaning as before. When a player lists
+                    // multiple meanings (e.g. "deserted, miserable"), require
+                    // each supplied meaning to match a school-listed definition.
+                    // Try the whole response first so definitions that contain
+                    // commas ("warm, gracious and welcoming") still work.
+                    if (definitions.some(def => this.isDefinitionMatch(userAnswer, def))) {
+                        return true;
+                    }
+                    const answers = userAnswer.split(/[,;]/).map(part => part.trim());
+                    return answers.length > 1 && answers.every(part =>
+                        part.length > 0 && definitions.some(def => this.isDefinitionMatch(part, def)));
                 }
                 const typed = userAnswer.trim().toLowerCase();
                 return this.getTermsForDefinition(definition).some(candidate =>
