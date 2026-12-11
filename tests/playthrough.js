@@ -261,6 +261,28 @@ section('3. Grouped Grimoire chooser and cumulative spelling worksheets');
     check('multi-form cell accepts am and ami', game.evaluateAnswer('am') && game.evaluateAnswer('ami'));
     game.currentAnswer = {type:'term', term:'ign/ignis-', definition:'fire'};
     check('historic multi-form cell accepts ignis', game.evaluateAnswer('ignis'));
+    // The school's cumulative cell sheet, not a paraphrase, defines accepted meanings.
+    const checkedDefinitions = {
+        re: ['back', 'again'],
+        'dom-': ['master', 'house'],
+        'super-': ['above', 'beyond'],
+        'sur-': ['over', 'above'],
+        'it-': ['go'],
+        'port-': ['carry'],
+        'fug-': ['flee']
+    };
+    for (const [term, definitions] of Object.entries(checkedDefinitions)) {
+        game.currentAnswer = {type:'definition', term};
+        for (const definition of definitions) {
+            check(`school meaning ${term}: ${definition} accepted`, game.evaluateAnswer(definition));
+        }
+        eq(`school definitions for ${term} are exact`, JSON.stringify(game.getDefinitionsForTerm(term)),
+           JSON.stringify(definitions));
+    }
+    game.currentAnswer = {type:'term', term:'super-', definition:'above'};
+    check('reverse recall accepts super- and sur- for above',
+        game.evaluateAnswer('super-') && game.evaluateAnswer('sur-'));
+
     game.player.gold = 24; game.saveGame();
     game.selectSpellbookForSetup('words');
     eq('Tuck B save still independent', game.player.gold, 65);

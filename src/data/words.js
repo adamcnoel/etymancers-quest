@@ -12,7 +12,7 @@ const WORDS = {
   con: ["with", "together"],
   trans: ["across"],
   gress: ["step"],
-  re: ["back again"],
+  re: ["back", "again"],
   dolor: ["pain", "sorrow"],
   ravine: ["a long, deep hollow in the earth", "gorge"],
   condolences: ["expressions of sympathy"],

@@ -33,7 +33,7 @@ const VOCAB_WORKSHEETS = [
     newCells: {
       'in-': {definitions: ['in', 'not'], aliases: ['in', 'not']},
       'cis, cide-': {definition: 'cut', aliases: ['cis', 'cis-', 'cide', 'cide-']},
-      'dom-': {definition: 'master or house', aliases: ['dom']},
+      'dom-': {definitions: ['master', 'house'], aliases: ['dom']},
       'ambi-': {definition: 'both', aliases: ['ambi']}
     },
     words: {
@@ -48,7 +48,7 @@ const VOCAB_WORKSHEETS = [
   {
     id: 'crispin1', name: 'Crispin 1', book: 'Crispin',
     newCells: {
-      'in-': {definitions: ['not', 'in'], aliases: ['not', 'in']},
+      'in-': {definitions: ['in', 'not'], aliases: ['in', 'not']},
       'ish-': {definitions: ['relating to', 'characteristic'], aliases: ['ish']}
     },
     words: {
@@ -82,8 +82,8 @@ const VOCAB_WORKSHEETS = [
     newCells: {
       'ject-': {definition: 'throw', aliases: ['ject']},
       'flu-': {definition: 'flow', aliases: ['flu']},
-      'super-': {definition: 'above or beyond', aliases: ['super']},
-      'sur-': {definition: 'over or above', aliases: ['sur']}
+      'super-': {definitions: ['above', 'beyond'], aliases: ['super']},
+      'sur-': {definitions: ['over', 'above'], aliases: ['sur']}
     },
     words: {
       dejected: ['sad', 'depressed'],
@@ -97,10 +97,10 @@ const VOCAB_WORKSHEETS = [
   {
     id: 'crispinMA5', name: 'Crispin & Middle Ages 5', book: 'Crispin',
     newCells: {
-      'it-': {definition: 'to go', aliases: ['it']},
+      'it-': {definition: 'go', aliases: ['it']},
       trans: WORDS.trans,
-      'port-': {definition: 'to carry', aliases: ['port']},
-      'fug-': {definition: 'to flee', aliases: ['fug']}
+      'port-': {definition: 'carry', aliases: ['port']},
+      'fug-': {definition: 'flee', aliases: ['fug']}
     },
     words: {
       initiation: ['a start', 'a rite marking the beginning'],
