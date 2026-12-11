@@ -159,6 +159,6 @@ VOCAB_WORKSHEETS.forEach(sheet => {
 });
 ```
 
-To add the next worksheet, append a new entry with a unique Grimoire ID, its newly introduced cells and only its vocabulary words. Earlier sheets remain unchanged. The missing Crispin 3 sheet can be inserted later if provided, without changing existing save IDs.
+Use the school-issued *Word Cells 26–27* reference as the authority for the 23 cumulative cell definitions. Comma-separated meanings are individually accepted (e.g., `re` means `back` or `again`); don't combine or paraphrase them. To add the next worksheet, append a new entry with a unique Grimoire ID, its newly introduced cells and only its vocabulary words. Earlier sheets remain unchanged. The missing Crispin 3 sheet can be inserted later if provided, without changing existing save IDs.
 
 Parenthetical context is ignored during definition matching. If several words share a meaning, keep the shared meaning text consistent so reverse-direction questions can accept all valid terms.
